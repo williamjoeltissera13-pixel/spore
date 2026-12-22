@@ -1,0 +1,9 @@
+{
+  "appId": "com.espore.app",
+  "appName": "Espore",
+  "webDir": "www",
+  "backgroundColor": "#0e1410",
+  "android": {
+    "backgroundColor": "#0e1410"
+  }
+}
