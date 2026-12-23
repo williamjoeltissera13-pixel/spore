@@ -395,7 +395,7 @@ try{if(window.claude&&window.claude.use){window.claude.use('downloads').then(fun
       if(C.Plugins.Camera){['fileImg','fileMock','fileTrace'].forEach(function(id){var inp=document.getElementById(id);if(!inp)return;
 inp.addEventListener('click',function(e){e.preventDefault();
 C.Plugins.Camera.getPhoto({source:'PHOTOS',resultType:'dataUrl',quality:90,width:1800,correctOrientation:true}).then(function(r){return fetch(r.dataUrl)}).then(function(x){return x.blob()}).then(function(b){var dt=new DataTransfer();dt.items.add(new File([b],'foto.jpg',{type:b.type||'image/jpeg'}));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}).catch(function(){})})})}
-DL={save:function(r){
+var share=function(r){
         return new Promise(function(res,rej){
           var fr=new FileReader();
           fr.onload=function(){res(String(fr.result).split(',')[1])};
@@ -406,6 +406,15 @@ DL={save:function(r){
         }).then(function(f){
           return C.Plugins.Share.share({title:r.filename,url:f.uri,dialogTitle:'Guardar o mandar'});
         }).then(function(){return{status:'saved'}}).catch(function(){throw{code:'declined'}});
+      };
+      var M=C.Plugins.Media;
+      function album(){return M.getAlbums().then(function(a){return(a.albums||[]).filter(function(x){return x.name==='Espore'})[0]||M.createAlbum({name:'Espore'}).then(function(){return M.getAlbums()}).then(function(a2){return a2.albums.filter(function(x){return x.name==='Espore'})[0]})})}
+      DL={save:function(r){
+        if(!M||!/\.(png|jpe?g)$/i.test(r.filename))return share(r);
+        return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result))};fr.onerror=rej;fr.readAsDataURL(r.data)})
+          .then(function(u){return album().then(function(al){return M.savePhoto({path:u,albumIdentifier:al.identifier,fileName:r.filename.replace(/\.\w+$/,'')})})})
+          .then(function(){toast('Guardada en tu galería, carpeta Espore');return{status:'saved'}})
+          .catch(function(){return share(r)});
       }};
     }
   }catch(e){}
