@@ -301,6 +301,7 @@ textarea.txt{padding:12px 14px;min-height:88px;font-weight:500;font-size:16px;re
       <div class="row">
         <button class="big" id="keep"><svg class="ic"><use href="#i-star"/></svg>Guardar en Mis diseños</button>
         <button class="big" id="fresh"><svg class="ic"><use href="#i-new"/></svg>Empezar de cero</button>
+        <button id="resetAll" style="background:none;border:0;color:var(--mute,#8a948c);font:inherit;font-size:13px;text-decoration:underline;padding:10px;align-self:center">Reiniciar todo</button>
       </div>
       <div><p class="lab">Mis diseños</p><div class="proj" id="projList"></div></div>
     </div>
@@ -1033,6 +1034,14 @@ g.onerror=function(){auto.ok=true}};
 rq.onerror=function(){}}catch(e){}
 $('#fresh').addEventListener('click',function(){snapshot();S.layers={front:[],back:[]};S.mock={front:null,back:null};S.sel=null;S.color='#f2f2ee';S.fabric='solid';S.custom={front:null,back:null};syncUI();draw();toast('Todo limpio')});
 
+var rsT=0;
+$('#resetAll').addEventListener('click',function(){
+  var b=this;
+  if(!rsT){b.textContent='Tocá otra vez para borrar TODO';b.style.color='#ff6b35';rsT=setTimeout(function(){rsT=0;b.textContent='Reiniciar todo';b.style.color=''},3500);return}
+  clearTimeout(rsT);rsT=0;b.textContent='Reiniciar todo';b.style.color='';
+  snapshot();S.layers={front:[],back:[]};S.mock={front:null,back:null};S.sel=null;S.garment='tee';S.side='front';S.color='#f2f2ee';S.fabric='solid';S.color2='#f2f2ee';S.custom={front:null,back:null};V.z=1;V.cx=V.cy=W/2;
+  refreshFabs();syncUI();draw();autoSave();toast('Todo reiniciado');
+});
 /* ---------- ficha para la fábrica ---------- */
 function inSide(side,fn){var o=S.side;S.side=side;try{return fn()}finally{S.side=o}}
 function sideImage(side,size){
