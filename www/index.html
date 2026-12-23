@@ -715,7 +715,7 @@ cv.addEventListener('pointerdown',function(e){
     draw();return;
   }
   var l=sel(),k=K();
-  if(S.wand&&l){var q=toLocal(l,p);pushSnap(makeSnap(true));if(!wandCut(l,q))toast('Ahí ya no hay nada');draw();return}
+  if(S.wand&&l){G={mode:'wand',p:aimPt(e)};showAim(e);return}
   if(S.erase&&l){pushSnap(makeSnap(true));G={mode:'erase',last:p,pushed:true};eraseSeg(l,p,p);draw();return}
   if(l&&dist(p,handlePos(l))<34/k){
     var c0={x:l.x,y:l.y};
@@ -730,6 +730,7 @@ cv.addEventListener('pointerdown',function(e){
 cv.addEventListener('pointermove',function(e){
   if(!PT.has(e.pointerId))return;
   var p=pt(e);PT.set(e.pointerId,p);
+  if(G&&G.mode==='wand'){G.p=aimPt(e);showAim(e);return}
   if(G&&G.mode==='view'&&PT.size>=2){
     var v=Array.from(PT.values()),a=v[0],b=v[1],mx=(a.sx+b.sx)/2,my=(a.sy+b.sy)/2;
     V.z=Math.min(6,Math.max(1,G.z0*Math.hypot(b.sx-a.sx,b.sy-a.sy)/G.d0));
@@ -781,6 +782,7 @@ cv.addEventListener('pointermove',function(e){
 function endPtr(e){
   if(!PT.has(e.pointerId))return;
   var pe=pt(e);PT.delete(e.pointerId);
+  if(G&&G.mode==='wand'){var wl=sel();hideAim();if(wl&&e.type==='pointerup'){pushSnap(makeSnap(true));if(!wandCut(wl,toLocal(wl,G.p)))toast('Ahí ya no hay nada')}G=null;draw();return}
   if(S.drawing&&D.cur&&PT.size===0){
     var c0=D.cur;
     if(c0.kind==='free'){if(c0.pts.length>1){c0.pts.push({x:pe.x,y:pe.y});strokeDraw(dctx,c0,false)}}
@@ -850,7 +852,14 @@ function removeBg(src,tol,holes){
 }
 function applyCut(l,holes){l.c=removeBg(l.orig,+$('#tol').value,holes);l.cut=true;draw()}
 $('#cutBtn').addEventListener('click',function(){var l=sel();if(!l||!l.orig)return;snapshot();applyCut(l);toast('Fondo quitado')});
-$('#cutHoles').addEventListener('click',function(){S.wand=!S.wand;S.erase=false;if(S.wand)toast('Tocá lo que querés quitar');syncUI()});
+$('#cutHoles').addEventListener('click',function(){S.wand=!S.wand;S.erase=false;if(S.wand)toast('Apoyá el dedo, mové el círculo y soltá');syncUI()});
+var AIM=60,aimEl=document.createElement('div');
+aimEl.style.cssText='position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid #ff6b35;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none;z-index:50;display:none';
+aimEl.innerHTML='<i style="position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ff6b35"></i>';
+document.body.appendChild(aimEl);
+function aimPt(e){return pt({clientX:e.clientX,clientY:e.clientY-AIM})}
+function showAim(e){aimEl.style.display='block';aimEl.style.transform='translate('+e.clientX+'px,'+(e.clientY-AIM)+'px)'}
+function hideAim(){aimEl.style.display='none'}
 function wandCut(l,q){
   var c=l.c,w=c.width,h=c.height,u=Math.round(q.u),v=Math.round(q.v);if(u<0||v<0||u>=w||v>=h)return false;
   var x=c.getContext('2d',{willReadFrequently:true}),im=x.getImageData(0,0,w,h),d=im.data,k0=(v*w+u)*4;
