@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1410">
-<style>:root{color-scheme:light}html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>:root{color-scheme:light}html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}.pane>.big,.pane>.pane>.big{flex:none}
+.stagewrap.white{background:#fff!important}
+</style>
 </head>
 <body>
 <title>Espore</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Taller para diseñar ropa desde el celular. Se elige remera, buzo, gorra o pantalón, se cambia el color, se dibuja con el dedo con pincel grueso o fino y modo espejo, se suben fotos, se quita el fondo, se hace zoom a la prenda y se acomoda el diseño. También se puede subir un mockup propio o calcar una prenda de una foto, elegir telas y estampados, y armar una ficha en PDF para la fábrica. Parecido a una app de mockups de ropa.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;600&family=Pacifico&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=UnifrakturCook:wght@700&family=Pirata+One&family=Metal+Mania&family=New+Rocker&family=Permanent+Marker&family=Bebas+Neue&family=Inter:wght@500;600&family=Pacifico&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: la prenda ocupa casi toda la pantalla y se puede acercar. Abajo solo una barra de iconos; el panel se abre cuando se necesita. */
 :root{--bg:#eef0ea;--surface:#fbfcf8;--ink:#14201a;--muted:#59665d;--line:#d3d9cd;--accent:#d63f15;--accent-ink:#ffffff;--stage:#e1e6dc;--moss:#2e5e48;--display:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
@@ -204,6 +206,7 @@ textarea.txt{padding:12px 14px;min-height:88px;font-weight:500;font-size:16px;re
         <button data-sub="fab" aria-pressed="false">Tela</button>
         <button data-sub="mock" aria-pressed="false">Mockup</button>
       </div>
+      <button class="big" id="bgWhite" aria-pressed="false"><svg class="ic"><use href="#i-image"/></svg>Fondo blanco</button>
       <div class="pane" id="sec-garm">
         <div class="grid4" id="gpick"></div>
         <div><p class="lab">Color</p><div class="row" id="sw-garment"></div></div>
@@ -236,6 +239,15 @@ textarea.txt{padding:12px 14px;min-height:88px;font-weight:500;font-size:16px;re
         <button class="ibtn" id="penErase" aria-label="Goma" aria-pressed="false"><svg class="ic"><use href="#i-eraser"/></svg></button>
         <button class="ibtn" id="strokeUndo" aria-label="Deshacer trazo"><svg class="ic"><use href="#i-undo"/></svg></button>
       </div>
+      <div class="grid3" id="btypes" role="group" aria-label="Tipo de pincel">
+        <button class="gbtn" data-bt="pen" aria-pressed="true" style="font-size:13px">Lápiz</button>
+        <button class="gbtn" data-bt="tribal" aria-pressed="false" style="font-size:13px">Tribal</button>
+        <button class="gbtn" data-bt="callig" aria-pressed="false" style="font-size:13px">Caligráfico</button>
+        <button class="gbtn" data-bt="marker" aria-pressed="false" style="font-size:13px">Marcador</button>
+        <button class="gbtn" data-bt="aero" aria-pressed="false" style="font-size:13px">Aerógrafo</button>
+        <button class="gbtn" data-bt="chalk" aria-pressed="false" style="font-size:13px">Tiza</button>
+      </div>
+      <button class="big" id="doff" aria-pressed="true"><svg class="ic"><use href="#i-pen"/></svg>Lápiz largo (no tapa el dedo)</button>
       <div class="brushrow"><div class="bdotbox"><i class="bdot"></i></div><input class="brush" type="range" min="1" max="40" value="5" aria-label="Grosor del pincel"></div>
     </div>
 
@@ -264,6 +276,11 @@ textarea.txt{padding:12px 14px;min-height:88px;font-weight:500;font-size:16px;re
         <button class="big" id="invBtn"><svg class="ic"><use href="#i-flip"/></svg>Invertir</button>
         <button class="big" id="origBtn"><svg class="ic"><use href="#i-undo"/></svg>Color original</button>
       </div>
+      <div><p class="lab">Efectos</p><div class="row">
+        <button class="big" id="fxShadow">Sombra</button>
+        <button class="big" id="fxOutline">Contorno</button>
+        <button class="big" id="fxVol">Volumen</button>
+      </div></div>
     </div>
 
     <div class="pane" id="pane-more" hidden>
@@ -275,6 +292,11 @@ textarea.txt{padding:12px 14px;min-height:88px;font-weight:500;font-size:16px;re
           <button class="gbtn" data-shape="tri" aria-label="Triángulo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l9 16H3z"/></svg></button>
           <button class="gbtn" data-shape="star" aria-label="Estrella"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
           <button class="gbtn" data-shape="heart" aria-label="Corazón"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg></button>
+          <button class="gbtn" data-shape="thorn" aria-label="Espina"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C13 8 17 13 21 23C15 19 9 19 3 23C7 13 11 8 12 1Z"/></svg></button>
+          <button class="gbtn" data-shape="flame" aria-label="Llama"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C13 6 19 9 19 15A7 7 0 0 1 5 15C5 11 8 10 9 6C10 8.500 11 9 12 7.500C12 5.500 11 3.500 12 1Z"/></svg></button>
+          <button class="gbtn" data-shape="wing" aria-label="Ala"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21C3 11 9 4 23 2C20 5 19 7 18 9C20 9 21 9 22.500 9C19 12 16 13 14 13C16 14 17 15 18.500 15C14 19 8 21 1 21Z"/></svg></button>
+          <button class="gbtn" data-shape="cross" aria-label="Cruz"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L14.500 7H20V11H14.500L13 23L12 21L11 23L9.500 11H4V7H9.500Z"/></svg></button>
+          <button class="gbtn" data-shape="spark" aria-label="Brillo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C12.800 8 16 11.200 23 12C16 12.800 12.800 16 12 23C11.200 16 8 12.800 1 12C8 11.200 11.200 8 12 1Z"/></svg></button>
           <button class="gbtn" data-shape="bolt" aria-label="Rayo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
         </div>
       </div>
@@ -285,6 +307,12 @@ textarea.txt{padding:12px 14px;min-height:88px;font-weight:500;font-size:16px;re
           <button class="gbtn" data-font="bold" aria-pressed="true" style="font-family:'Space Grotesk',sans-serif;font-weight:700">Aa</button>
           <button class="gbtn" data-font="graf" aria-pressed="false" style="font-family:Bungee,Impact,sans-serif">Aa</button>
           <button class="gbtn" data-font="script" aria-pressed="false" style="font-family:Pacifico,cursive">Aa</button>
+          <button class="gbtn" data-font="gotic" aria-pressed="false" style="font-family:UnifrakturCook,serif;font-weight:700">Aa</button>
+          <button class="gbtn" data-font="pirata" aria-pressed="false" style="font-family:'Pirata One',cursive">Aa</button>
+          <button class="gbtn" data-font="metal" aria-pressed="false" style="font-family:'Metal Mania',cursive">Aa</button>
+          <button class="gbtn" data-font="rocker" aria-pressed="false" style="font-family:'New Rocker',cursive">Aa</button>
+          <button class="gbtn" data-font="marker" aria-pressed="false" style="font-family:'Permanent Marker',cursive">Aa</button>
+          <button class="gbtn" data-font="bebas" aria-pressed="false" style="font-family:'Bebas Neue',sans-serif">Aa</button>
         </div>
         <div class="row" style="margin-top:10px"><button class="big main" id="txtAdd"><svg class="ic"><use href="#i-text"/></svg>Poner letras</button></div>
       </div>
@@ -540,7 +568,8 @@ var GARM={
     ln(c,'M250 400L750 400',4,.15);ln(c,'M235 855L765 855',3,.15);
   }}
 };
-var SHD={tee:[890,300],tank:[890,300],hood:[890,320],jacket:[890,320],pants:[890,260],short:[650,280],cap:[725,300],tote:[890,300]};
+GARM.hoja={label:'Hoja',pa:{x:180,y:120,w:640,h:760},draw:function(c,b,col){var p=new Path2D('M150 90H850V910H150Z');c.fillStyle=fabricFill(c,col);c.fill(p);c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=3;c.stroke(p)}};
+var SHD={hoja:[960,300],tee:[890,300],tank:[890,300],hood:[890,320],jacket:[890,320],pants:[890,260],short:[650,280],cap:[725,300],tote:[890,300]};
 var MOCKPA={x:300,y:300,w:400,h:400};
 function PA(){
   if(S.mock[S.side])return MOCKPA;
@@ -658,9 +687,32 @@ function eraseSeg(l,p0,p1){
   x.save();x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineJoin='round';x.lineWidth=Math.max(2,(S.brush/K())*1.4*k);
   x.beginPath();x.moveTo(a.u,a.v);x.lineTo(b.u,b.v);x.stroke();x.restore();
 }
+function rgba(h,a){return'rgba('+parseInt(h.substr(1,2),16)+','+parseInt(h.substr(3,2),16)+','+parseInt(h.substr(5,2),16)+','+a+')'}
+function stampBrush(c,s,full){
+  var p=s.pts,n=p.length,t=s.b,sz=s.size,i,k,j,tot=0,cum=0,hex=/^#[0-9a-f]{6}$/i.test(s.color);
+  if(full)for(i=1;i<n;i++)tot+=dist(p[i-1],p[i]);else for(i=1;i<n-1;i++)cum+=dist(p[i-1],p[i]);
+  for(i=full?1:n-1;i<n;i++){
+    var a=p[i-1],b=p[i],len=dist(a,b),st=Math.max(1,Math.ceil(len/Math.max(.5,sz*.12)));
+    for(k=1;k<=st;k++){
+      var f=k/st,x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f,d=cum+len*f;
+      c.beginPath();
+      if(t==='tribal'){var r=full&&tot>0?Math.max(.05,Math.pow(Math.sin(Math.PI*Math.min(1,d/tot)),.7)):Math.min(1,.15+d/(sz*3));c.arc(x,y,sz*r*.9,0,7);c.fill()}
+      else if(t==='callig'){c.save();c.translate(x,y);c.rotate(-Math.PI/4);c.scale(1,.25);c.arc(0,0,sz*.75,0,7);c.restore();c.fill()}
+      else if(t==='marker'){c.globalAlpha=.12;c.arc(x,y,sz*.6,0,7);c.fill();c.globalAlpha=1}
+      else if(t==='aero'){
+        if(hex){var g=c.createRadialGradient(x,y,0,x,y,sz);g.addColorStop(0,rgba(s.color,.09));g.addColorStop(1,rgba(s.color,0));c.fillStyle=g;c.arc(x,y,sz,0,7);c.fill()}
+        else{c.globalAlpha=.05;c.arc(x,y,sz,0,7);c.fill();c.globalAlpha=1}
+      }
+      else{for(j=0;j<5;j++){var q=Math.sin(x*12.9898+y*78.233+j*37.7)*43758.5453,u=q-Math.floor(q),w=Math.sin(x*4.1+y*9.3+j*11.1)*9631.7,v=w-Math.floor(w);
+        var ang=u*6.283,rr=Math.sqrt(v)*sz*.6;c.moveTo(x+Math.cos(ang)*rr+Math.max(.7,sz*.08),y+Math.sin(ang)*rr);c.arc(x+Math.cos(ang)*rr,y+Math.sin(ang)*rr,Math.max(.7,sz*.08),0,7)}c.fill()}
+    }
+    cum+=len;
+  }
+}
 function strokeOne(c,s,full){
   var pts=s.pts,n=pts.length;c.save();c.globalCompositeOperation=s.erase?'destination-out':'source-over';
   c.strokeStyle=s.color;c.fillStyle=s.color;c.lineWidth=s.size;c.lineCap='round';c.lineJoin='round';
+  if(s.b&&s.b!=='pen'&&(!s.kind||s.kind==='free')&&n>1){stampBrush(c,s,full);c.restore();return}
   if(s.kind&&s.kind!=='free'){
     var a=s.p0,b=s.p1;c.beginPath();
     if(s.kind==='line'){c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)}
@@ -711,7 +763,8 @@ cv.addEventListener('pointerdown',function(e){
     draw();return;
   }
   if(S.drawing){
-    D.cur={kind:S.dmode,pts:[p],p0:p,p1:p,color:S.pen,size:S.brush/K(),erase:D.erase,fill:S.fill,mir:S.mir};
+    p=drawPt(e);if(S.off)showAim(e);
+    D.cur={kind:S.dmode,b:S.bt,pts:[p],p0:p,p1:p,color:S.pen,size:S.brush/K(),erase:D.erase,fill:S.fill,mir:S.mir};
     if(S.dmode==='free')strokeDraw(dctx,D.cur,false);
     draw();return;
   }
@@ -753,7 +806,7 @@ cv.addEventListener('pointermove',function(e){
   }
   if(S.drawing){
     if(D.cur&&PT.size===1){
-      var cu=D.cur;
+      p=drawPt(e);if(S.off)showAim(e);var cu=D.cur;
       if(cu.kind==='free'){var lp=cu.pts[cu.pts.length-1];cu.pts.push({x:lp.x+(p.x-lp.x)*.75,y:lp.y+(p.y-lp.y)*.75});strokeDraw(dctx,cu,false)}
       else{
         var q={x:p.x,y:p.y};
@@ -782,13 +835,13 @@ cv.addEventListener('pointermove',function(e){
 });
 function endPtr(e){
   if(!PT.has(e.pointerId))return;
-  var pe=pt(e);PT.delete(e.pointerId);
+  var pe=S.drawing?drawPt(e):pt(e);PT.delete(e.pointerId);if(S.drawing)hideAim();
   if(G&&G.mode==='wand'){var wl=sel();hideAim();if(wl&&e.type==='pointerup'){pushSnap(makeSnap(true));if(!wandCut(wl,toLocal(wl,G.p)))toast('Ahí ya no hay nada')}G=null;draw();return}
   if(S.drawing&&D.cur&&PT.size===0){
     var c0=D.cur;
     if(c0.kind==='free'){if(c0.pts.length>1){c0.pts.push({x:pe.x,y:pe.y});strokeDraw(dctx,c0,false)}}
     else strokeDraw(dctx,c0,true);
-    D.strokes.push(c0);D.cur=null;
+    D.strokes.push(c0);D.cur=null;if(c0.b==='tribal')redrawStrokes();
   }
   if(S.tracing&&PT.size===0&&G){
     if(G.mode==='ttap'&&!G.moved&&!T.closed&&T.pts.length<120){T.pts.push({x:G.p.x,y:G.p.y})}
@@ -858,6 +911,7 @@ var AIM=60,aimEl=document.createElement('div');
 aimEl.style.cssText='position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid #ff6b35;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none;z-index:50;display:none';
 aimEl.innerHTML='<i style="position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ff6b35"></i>';
 document.body.appendChild(aimEl);
+function drawPt(e){return S.drawing&&S.off?pt({clientX:e.clientX,clientY:e.clientY-AIM}):pt(e)}
 function aimPt(e){return pt({clientX:e.clientX,clientY:e.clientY-AIM})}
 function showAim(e){aimEl.style.display='block';aimEl.style.transform='translate('+e.clientX+'px,'+(e.clientY-AIM)+'px)'}
 function hideAim(){aimEl.style.display='none'}
@@ -939,7 +993,7 @@ $('#tUndo').addEventListener('click',function(){if(T.closed)T.closed=false;else 
 $('#tSmooth').addEventListener('click',function(){T.smooth=!T.smooth;syncUI();draw()});
 ['#mockLbl','#imgLbl'].forEach(function(s){$(s).addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();this.click()}})});
 
-var SHAPE_PATH={star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',heart:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',tri:'M12 3l10 18H2z'};
+var SHAPE_PATH={star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',heart:'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',tri:'M12 3l10 18H2z',thorn:'M12 1C13 8 17 13 21 23C15 19 9 19 3 23C7 13 11 8 12 1Z',flame:'M12 1C13 6 19 9 19 15A7 7 0 0 1 5 15C5 11 8 10 9 6C10 8.500 11 9 12 7.500C12 5.500 11 3.500 12 1Z',wing:'M1 21C3 11 9 4 23 2C20 5 19 7 18 9C20 9 21 9 22.500 9C19 12 16 13 14 13C16 14 17 15 18.500 15C14 19 8 21 1 21Z',cross:'M12 1L14.500 7H20V11H14.500L13 23L12 21L11 23L9.500 11H4V7H9.500Z',spark:'M12 1C12.800 8 16 11.200 23 12C16 12.800 12.800 16 12 23C11.200 16 8 12.800 1 12C8 11.200 11.200 8 12 1Z'};
 function shapeCanvas(k){
   var c=document.createElement('canvas');c.width=c.height=400;var x=c.getContext('2d');x.fillStyle=S.pen;
   if(k==='circle'){x.beginPath();x.arc(200,200,190,0,7);x.fill()}
@@ -948,7 +1002,7 @@ function shapeCanvas(k){
   return c;
 }
 $('#shapes').addEventListener('click',function(e){var b=e.target.closest('[data-shape]');if(!b)return;addLayer(shapeCanvas(b.dataset.shape),{fill:.55})});
-var FONTS={bold:'700 170px "Space Grotesk",sans-serif',graf:'400 160px Bungee,Impact,sans-serif',script:'400 180px Pacifico,cursive'};
+var FONTS={bold:'700 170px "Space Grotesk",sans-serif',graf:'400 160px Bungee,Impact,sans-serif',script:'400 180px Pacifico,cursive',gotic:'700 180px UnifrakturCook,serif',pirata:'400 190px "Pirata One",cursive',metal:'400 170px "Metal Mania",cursive',rocker:'400 180px "New Rocker",cursive',marker:'400 180px "Permanent Marker",cursive',bebas:'400 210px "Bebas Neue",sans-serif'};
 $('#fontPick').addEventListener('click',function(e){var b=e.target.closest('[data-font]');if(!b)return;S.font=b.dataset.font;$$('#fontPick [data-font]').forEach(function(x){x.setAttribute('aria-pressed',x===b)})});
 $('#txtAdd').addEventListener('click',function(){
   var t=$('#txtIn').value.trim();if(!t){toast('Escribí algo primero');$('#txtIn').focus();return}
@@ -1034,6 +1088,9 @@ g.onerror=function(){auto.ok=true}};
 rq.onerror=function(){}}catch(e){}
 $('#fresh').addEventListener('click',function(){snapshot();S.layers={front:[],back:[]};S.mock={front:null,back:null};S.sel=null;S.color='#f2f2ee';S.fabric='solid';S.custom={front:null,back:null};syncUI();draw();toast('Todo limpio')});
 
+function setBg(w){$('#wrap').classList.toggle('white',w);$('#bgWhite').setAttribute('aria-pressed',w);try{localStorage.setItem('espore.bgw',w?'1':'')}catch(e){}}
+$('#bgWhite').addEventListener('click',function(){setBg(!$('#wrap').classList.contains('white'))});
+try{if(localStorage.getItem('espore.bgw'))setBg(true)}catch(e){}
 var rsT=0;
 $('#resetAll').addEventListener('click',function(){
   var b=this;
@@ -1239,10 +1296,18 @@ function refreshFabs(){
   if(fabRaf)return;
   fabRaf=requestAnimationFrame(function(){fabRaf=0;$$('#fpick [data-fab]').forEach(function(b){b.querySelector('img').src=fabricPreview(b.dataset.fab)})});
 }
+S.bt='pen';S.off=true;
+$('#btypes').addEventListener('click',function(e){var b=e.target.closest('[data-bt]');if(!b)return;S.bt=b.dataset.bt;syncUI()});
+$('#doff').addEventListener('click',function(){S.off=!S.off;syncUI()});
+function fxRun(fn){var l=sel();if(!l){noSel();return}pushSnap(makeSnap(true));fn(l);l.orig=null;l.src=null;l.cut=false;draw();syncUI()}
+function fxPad(l,p){var o=l.c,nc=document.createElement('canvas');nc.width=o.width+2*p;nc.height=o.height+2*p;l.w*=nc.width/o.width;l.h*=nc.height/o.height;return nc}
+$('#fxShadow').addEventListener('click',function(){fxRun(function(l){var o=l.c,p=Math.round(Math.max(o.width,o.height)*.06),nc=fxPad(l,p),x=nc.getContext('2d');x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=p*.8;x.shadowOffsetX=x.shadowOffsetY=p*.35;x.drawImage(o,p,p);l.c=nc})});
+$('#fxOutline').addEventListener('click',function(){fxRun(function(l){var o=l.c,p=Math.round(Math.max(o.width,o.height)*.025)+2,nc=fxPad(l,p),x=nc.getContext('2d'),t=clone(o),tx=t.getContext('2d');tx.globalCompositeOperation='source-in';tx.fillStyle=S.pen;tx.fillRect(0,0,t.width,t.height);for(var i=0;i<24;i++){var a=i/24*6.2832;x.drawImage(t,p+Math.cos(a)*p*.9,p+Math.sin(a)*p*.9)}x.drawImage(o,p,p);l.c=nc})});
+$('#fxVol').addEventListener('click',function(){fxRun(function(l){var o=l.c,x=o.getContext('2d'),g=x.createLinearGradient(0,0,0,o.height);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.save();x.globalCompositeOperation='source-atop';x.fillStyle=g;x.fillRect(0,0,o.width,o.height);x.restore()})});
 function setPen(c){S.pen=c;syncUI()}
 buildSwatches('#sw-garment',setGarmentColor);
 buildSwatches('#sw-draw',setPen);
-buildSwatches('#sw-more',setPen);
+buildSwatches('#sw-more',function(c){S.pen=c;var l=sel();if(l&&!l.orig){if(Date.now()-lastSnap>900)pushSnap(makeSnap(true));tintLayer(l,c);draw()}syncUI()});
 buildSwatches('#sw-tint',setTint);
 buildSwatches('#sw-col1',setGarmentColor);
 buildSwatches('#sw-col2',setCol2);
@@ -1257,14 +1322,15 @@ $$('#gsub [data-sub]').forEach(function(b){b.addEventListener('click',function()
 
 var GICON={tee:'<path d="M400 150L270 190L100 350L185 425L280 375L280 880L720 880L720 375L815 425L900 350L730 190L600 150Q500 260 400 150Z"/>',hood:'<path d="M390 150L270 195L150 330L90 760L190 780L270 480L270 880L730 880L730 480L810 780L910 760L850 330L730 195L610 150Q500 260 390 150Z"/><path d="M365 160C360 30 640 30 635 160Q500 280 365 160Z"/>',cap:'<path d="M240 600C240 250 760 250 760 600Z"/><path d="M215 620L785 620Q900 700 500 760Q100 700 215 620Z"/>',pants:'<path d="M300 120L700 120L765 880L545 880L500 390L455 880L235 880Z"/>'};
 GICON.tank='<path d="M390 140L445 140Q500 340 555 140L610 140Q650 300 725 350L725 880L275 880L275 350Q350 300 390 140Z"/>';
+GICON.hoja='<path d="M200 100H800V900H200Z"/>';
 GICON.short='<path d="M290 200L710 200L765 640L545 640L500 400L455 640L235 640Z"/>';
 GICON.jacket='<path d="M390 150L270 195L150 330L90 760L190 780L270 480L270 880L730 880L730 480L810 780L910 760L850 330L730 195L610 150Q500 230 390 150Z"/>';
 GICON.tote='<path d="M250 330L750 330L775 880L225 880Z"/><path d="M350 340C350 110 650 110 650 340" fill="none" stroke="currentColor" stroke-width="44"/>';
-var ORDER=['tee','tank','hood','jacket','pants','short','cap','tote'];
+var ORDER=['tee','tank','hood','jacket','pants','short','cap','tote','hoja'];
 ORDER.forEach(function(k){
   var b=document.createElement('button');b.className='gbtn';b.dataset.g=k;b.setAttribute('aria-pressed','false');
   b.innerHTML='<svg viewBox="0 0 1000 1000" aria-hidden="true">'+GICON[k]+'</svg><span>'+GARM[k].label+'</span>';
-  b.addEventListener('click',function(){snapshot();S.garment=k;S.mock[S.side]=null;S.custom[S.side]=null;syncUI();draw()});
+  b.addEventListener('click',function(){snapshot();S.garment=k;if(k==='hoja')S.color='#ffffff';S.mock[S.side]=null;S.custom[S.side]=null;syncUI();draw()});
   $('#gpick').appendChild(b);
 });
 $$('.brush').forEach(function(i){i.addEventListener('input',function(){S.brush=+i.value;syncUI()})});
@@ -1308,6 +1374,7 @@ function syncUI(){
   $('#colorHint').hidden=!!l;
   $$('#sw-garment .sw[data-c],#sw-col1 .sw[data-c]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===S.color)});
   $$('#sw-draw .sw[data-c],#sw-more .sw[data-c]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===S.pen)});
+  $$('#btypes [data-bt]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.bt===S.bt)});$('#doff').setAttribute('aria-pressed',!!S.off);
   $$('.brush').forEach(function(i){i.value=S.brush});
   $$('.bdot').forEach(function(i){var d=Math.max(2,S.brush);i.style.width=i.style.height=d+'px'});
   $('#penErase').setAttribute('aria-pressed',D.erase);
