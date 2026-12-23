@@ -246,6 +246,7 @@ textarea.txt{padding:12px 14px;min-height:88px;font-weight:500;font-size:16px;re
       <div class="pane" id="photoTools" hidden>
         <div class="row">
           <button class="big" id="cutBtn"><svg class="ic"><use href="#i-wand"/></svg>Quitar fondo</button>
+          <button class="big" id="cutHoles"><svg class="ic"><use href="#i-wand"/></svg>Quitar agujeros</button>
           <button class="big" id="cutBack"><svg class="ic"><use href="#i-undo"/></svg>Volver</button>
         </div>
         <div><p class="lab">Fuerza</p><input type="range" id="tol" min="6" max="100" value="40" aria-label="Fuerza para quitar el fondo"></div>
@@ -815,7 +816,7 @@ function finishDraw(commit){
 }
 
 /* ---------- quitar fondo ---------- */
-function removeBg(src,tol){
+function removeBg(src,tol,holes){
   var w=src.width,h=src.height,c=document.createElement('canvas');c.width=w;c.height=h;
   var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0);
   var im=x.getImageData(0,0,w,h),d=im.data,r=0,g=0,b=0,n=0,i;
@@ -829,6 +830,7 @@ function removeBg(src,tol){
   function seed(px,py){var j=py*w+px;if(!seen[j]&&near(j*4)){seen[j]=1;st[sp++]=j}}
   for(i=0;i<w;i++){seed(i,0);seed(i,h-1)}
   for(i=0;i<h;i++){seed(0,i);seed(w-1,i)}
+  if(holes)for(i=0;i<w*h;i++)if(near(i*4))seen[i]=1;
   while(sp){
     var j=st[--sp],px=j%w,py=(j/w)|0;
     if(px>0)seed(px-1,py);if(px<w-1)seed(px+1,py);if(py>0)seed(px,py-1);if(py<h-1)seed(px,py+1);
@@ -845,8 +847,9 @@ function removeBg(src,tol){
   }
   x.putImageData(im,0,0);return c;
 }
-function applyCut(l){l.c=removeBg(l.orig,+$('#tol').value);l.cut=true;draw()}
+function applyCut(l,holes){l.c=removeBg(l.orig,+$('#tol').value,holes);l.cut=true;draw()}
 $('#cutBtn').addEventListener('click',function(){var l=sel();if(!l||!l.orig)return;snapshot();applyCut(l);toast('Fondo quitado')});
+$('#cutHoles').addEventListener('click',function(){var l=sel();if(!l||!l.orig)return;snapshot();applyCut(l,true);toast('Agujeros quitados')});
 $('#cutBack').addEventListener('click',function(){var l=sel();if(!l||!l.orig)return;snapshot();l.c=clone(l.orig);l.cut=false;draw()});
 var tolBusy=false;
 $('#tol').addEventListener('pointerdown',function(){var l=sel();if(l&&l.cut)snapshot()});
