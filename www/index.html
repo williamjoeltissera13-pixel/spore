@@ -246,7 +246,7 @@ textarea.txt{padding:12px 14px;min-height:88px;font-weight:500;font-size:16px;re
       <div class="pane" id="photoTools" hidden>
         <div class="row">
           <button class="big" id="cutBtn"><svg class="ic"><use href="#i-wand"/></svg>Quitar fondo</button>
-          <button class="big" id="cutHoles"><svg class="ic"><use href="#i-wand"/></svg>Quitar agujeros</button>
+          <button class="big" id="cutHoles" aria-pressed="false"><svg class="ic"><use href="#i-wand"/></svg>Tocar y quitar</button>
           <button class="big" id="cutBack"><svg class="ic"><use href="#i-undo"/></svg>Volver</button>
         </div>
         <div><p class="lab">Fuerza</p><input type="range" id="tol" min="6" max="100" value="40" aria-label="Fuerza para quitar el fondo"></div>
@@ -715,6 +715,7 @@ cv.addEventListener('pointerdown',function(e){
     draw();return;
   }
   var l=sel(),k=K();
+  if(S.wand&&l){var q=toLocal(l,p);pushSnap(makeSnap(true));if(!wandCut(l,q))toast('Ahí ya no hay nada');draw();return}
   if(S.erase&&l){pushSnap(makeSnap(true));G={mode:'erase',last:p,pushed:true};eraseSeg(l,p,p);draw();return}
   if(l&&dist(p,handlePos(l))<34/k){
     var c0={x:l.x,y:l.y};
@@ -798,7 +799,7 @@ function endPtr(e){
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 
 /* ---------- dibujo ---------- */
-function startDraw(){S.drawing=true;S.sel=null;S.erase=false;D.strokes=[];D.cur=null;D.erase=false;dctx.clearRect(0,0,W,W);syncUI();draw()}
+function startDraw(){S.drawing=true;S.sel=null;S.erase=false;S.wand=false;D.strokes=[];D.cur=null;D.erase=false;dctx.clearRect(0,0,W,W);syncUI();draw()}
 function finishDraw(commit){
   if(!S.drawing)return;
   var made=false;
@@ -849,12 +850,23 @@ function removeBg(src,tol,holes){
 }
 function applyCut(l,holes){l.c=removeBg(l.orig,+$('#tol').value,holes);l.cut=true;draw()}
 $('#cutBtn').addEventListener('click',function(){var l=sel();if(!l||!l.orig)return;snapshot();applyCut(l);toast('Fondo quitado')});
-$('#cutHoles').addEventListener('click',function(){var l=sel();if(!l||!l.orig)return;snapshot();applyCut(l,true);toast('Agujeros quitados')});
+$('#cutHoles').addEventListener('click',function(){S.wand=!S.wand;S.erase=false;if(S.wand)toast('Tocá lo que querés quitar');syncUI()});
+function wandCut(l,q){
+  var c=l.c,w=c.width,h=c.height,u=Math.round(q.u),v=Math.round(q.v);if(u<0||v<0||u>=w||v>=h)return false;
+  var x=c.getContext('2d',{willReadFrequently:true}),im=x.getImageData(0,0,w,h),d=im.data,k0=(v*w+u)*4;
+  if(d[k0+3]<20)return false;
+  var r=d[k0],g=d[k0+1],b=d[k0+2],t=+$('#tol').value*2.2,t2=t*t,seen=new Uint8Array(w*h),st=[v*w+u];seen[st[0]]=1;
+  while(st.length){var j=st.pop(),k=j*4;d[k+3]=0;var px=j%w,py=(j/w)|0,nb=[];
+    if(px>0)nb.push(j-1);if(px<w-1)nb.push(j+1);if(py>0)nb.push(j-w);if(py<h-1)nb.push(j+w);
+    for(var n=0;n<nb.length;n++){var m=nb[n];if(seen[m])continue;seen[m]=1;var o=m*4;
+      if(d[o+3]<20){continue}var dr=d[o]-r,dg=d[o+1]-g,db=d[o+2]-b;if(dr*dr+dg*dg+db*db<=t2)st.push(m)}}
+  x.putImageData(im,0,0);return true;
+}
 $('#cutBack').addEventListener('click',function(){var l=sel();if(!l||!l.orig)return;snapshot();l.c=clone(l.orig);l.cut=false;draw()});
 var tolBusy=false;
 $('#tol').addEventListener('pointerdown',function(){var l=sel();if(l&&l.cut)snapshot()});
 $('#tol').addEventListener('input',function(){var l=sel();if(!l||!l.orig||!l.cut||tolBusy)return;tolBusy=true;requestAnimationFrame(function(){tolBusy=false;var m=sel();if(m&&m.cut)applyCut(m)})});
-$('#gomaBtn').addEventListener('click',function(){S.erase=!S.erase;syncUI()});
+$('#gomaBtn').addEventListener('click',function(){S.erase=!S.erase;S.wand=false;syncUI()});
 
 /* ---------- color del diseño ---------- */
 function noSel(){toast('Primero tocá el diseño en la prenda')}
@@ -1249,7 +1261,7 @@ function setTab(t){
   if(S.tracing)finishTrace(false);
   if(t===S.tab)t=null;
   if(S.tab==='draw'&&t!=='draw')finishDraw(true);
-  S.tab=t;S.erase=false;
+  S.tab=t;S.erase=false;S.wand=false;
   if(t==='draw')startDraw();
   if(t==='save')renderProj();
   syncUI();draw();
@@ -1284,11 +1296,11 @@ function syncUI(){
   $$('#dmodes [data-dm]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.dm===S.dmode)});
   $('#dfill').setAttribute('aria-pressed',S.fill);
   $('#dmir').setAttribute('aria-pressed',S.mir);
-  $('#gomaBtn').setAttribute('aria-pressed',S.erase);
+  $('#gomaBtn').setAttribute('aria-pressed',S.erase);$('#cutHoles').setAttribute('aria-pressed',!!S.wand);
   $('#mockOff').hidden=!(S.mock[S.side]||S.custom[S.side]);
   $('#sw-garment').style.opacity=S.mock[S.side]?.35:1;
   $('#undo').disabled=!hist.length;
-  cv.className=S.drawing?'draw':(S.erase?'erasing':'');
+  cv.className=S.drawing?'draw':((S.erase||S.wand)?'erasing':'');
 }
 
 function sizeStage(){
