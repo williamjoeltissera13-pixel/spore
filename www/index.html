@@ -968,10 +968,11 @@ var KEY='spore.proyectos.v1';
 function readP(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
 function writeP(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
 function serLayer(l){return{x:l.x,y:l.y,w:l.w,h:l.h,rot:l.rot,flip:l.flip,photo:!!l.orig,img:shrink(l.c,700).toDataURL('image/png')}}
+function curData(){return {garment:S.garment,color:S.color,fabric:S.fabric,color2:S.color2,custom:S.custom,layers:{front:S.layers.front.map(serLayer),back:S.layers.back.map(serLayer)},mock:{front:S.mock.front?shrink(S.mock.front,900).toDataURL('image/jpeg',.82):null,back:S.mock.back?shrink(S.mock.back,900).toDataURL('image/jpeg',.82):null}};}
 $('#keep').addEventListener('click',function(){
   S.sel=null;
   var t=document.createElement('canvas');t.width=t.height=320;var tx=t.getContext('2d');tx.scale(.32,.32);render(tx,{mode:'full'});
-  var data={garment:S.garment,color:S.color,fabric:S.fabric,color2:S.color2,custom:S.custom,layers:{front:S.layers.front.map(serLayer),back:S.layers.back.map(serLayer)},mock:{front:S.mock.front?shrink(S.mock.front,900).toDataURL('image/jpeg',.82):null,back:S.mock.back?shrink(S.mock.back,900).toDataURL('image/jpeg',.82):null}};
+  var data=curData();
   var a=readP();a.unshift({id:Date.now(),thumb:t.toDataURL('image/jpeg',.7),data:data});
   if(writeP(a)){toast('Guardado en Mis diseños');renderProj()}else{toast('No hay lugar. Borrá algún diseño.')}
   draw();
@@ -994,6 +995,21 @@ function loadP(p){
     snapshot();S.garment=GARM[d.garment]?d.garment:'tee';S.color=d.color;S.fabric=d.fabric||'solid';S.color2=d.color2||'#f2f2ee';S.custom=d.custom||{front:null,back:null};S.layers.front=r[0];S.layers.back=r[1];S.mock={front:r[2],back:r[3]};S.sel=null;syncUI();draw();toast('Diseño abierto');
   }).catch(function(){toast('No pude abrir ese diseño')});
 }
+
+/* ---------- guardado automático ---------- */
+var auto={db:null,t:0,ok:false};
+function idb(fn){if(!auto.db)return;try{fn(auto.db.transaction('a','readwrite').objectStore('a'))}catch(e){}}
+function autoSave(){if(!auto.ok)return;try{var d=curData();idb(function(s){s.put(d,'cur')})}catch(e){}}
+function autoSoon(){clearTimeout(auto.t);auto.t=setTimeout(autoSave,1200)}
+document.addEventListener('pointerup',autoSoon);
+document.addEventListener('visibilitychange',function(){if(document.hidden)autoSave()});
+addEventListener('pagehide',autoSave);
+try{var rq=indexedDB.open('espore',1);
+rq.onupgradeneeded=function(){rq.result.createObjectStore('a')};
+rq.onsuccess=function(){auto.db=rq.result;var g=rq.result.transaction('a').objectStore('a').get('cur');
+g.onsuccess=function(){auto.ok=true;if(g.result){loadP({data:g.result});toast('Seguí donde lo dejaste')}};
+g.onerror=function(){auto.ok=true}};
+rq.onerror=function(){}}catch(e){}
 $('#fresh').addEventListener('click',function(){snapshot();S.layers={front:[],back:[]};S.mock={front:null,back:null};S.sel=null;S.color='#f2f2ee';S.fabric='solid';S.custom={front:null,back:null};syncUI();draw();toast('Todo limpio')});
 
 /* ---------- ficha para la fábrica ---------- */
