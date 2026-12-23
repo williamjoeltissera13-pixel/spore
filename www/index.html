@@ -392,7 +392,10 @@ try{if(window.claude&&window.claude.use){window.claude.use('downloads').then(fun
   try{
     var C=window.Capacitor;
     if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Filesystem&&C.Plugins.Share){
-      DL={save:function(r){
+      if(C.Plugins.Camera){['fileImg','fileMock','fileTrace'].forEach(function(id){var inp=document.getElementById(id);if(!inp)return;
+inp.addEventListener('click',function(e){e.preventDefault();
+C.Plugins.Camera.getPhoto({source:'PHOTOS',resultType:'dataUrl',quality:90,width:1800,correctOrientation:true}).then(function(r){return fetch(r.dataUrl)}).then(function(x){return x.blob()}).then(function(b){var dt=new DataTransfer();dt.items.add(new File([b],'foto.jpg',{type:b.type||'image/jpeg'}));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}).catch(function(){})})})}
+DL={save:function(r){
         return new Promise(function(res,rej){
           var fr=new FileReader();
           fr.onload=function(){res(String(fr.result).split(',')[1])};
